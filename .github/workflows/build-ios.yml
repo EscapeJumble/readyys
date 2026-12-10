@@ -1,0 +1,56 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Unzip project
+        run: |
+          unzip -q xiaobai-ios.zip
+          cd xiaobai-ios
+          python -m pip install --upgrade pip briefcase
+          briefcase create iOS --no-input
+
+      - name: Build unsigned device app
+        working-directory: xiaobai-ios
+        run: |
+          set -euo pipefail
+          PROJECT=$(find build -path "*/ios/xcode/*.xcodeproj" -maxdepth 5 | head -n 1)
+          echo "PROJECT=$PROJECT"
+          test -n "$PROJECT"
+          xcodebuild build \
+            -project "$PROJECT" \
+            -scheme "XiaoBai Reader" \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$PWD/build/derived" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY="-" \
+            -quiet
+          APP=$(find build/derived/Build/Products -maxdepth 2 -type d -name "XiaoBai Reader.app" | head -n 1)
+          echo "APP=$APP"
+          test -n "$APP"
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry XiaoBaiReader.ipa Payload
+          ls -lh XiaoBaiReader.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: XiaoBaiReader
+          path: xiaobai-ios/XiaoBaiReader.ipa
+          if-no-files-found: error
