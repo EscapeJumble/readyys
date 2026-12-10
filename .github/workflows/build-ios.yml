@@ -17,7 +17,7 @@ jobs:
 
       - name: Unzip project
         run: |
-          unzip -q xiaobai-ios.zip
+          python -m zipfile -e xiaobai-ios.zip .
           cd xiaobai-ios
           python -m pip install --upgrade pip briefcase
           briefcase create iOS --no-input
