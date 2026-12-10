@@ -35,9 +35,11 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -derivedDataPath "$PWD/build/derived" \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_IDENTITY="-" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
             -quiet
           APP=$(find build/derived/Build/Products -maxdepth 2 -type d -name "XiaoBai Reader.app" | head -n 1)
           echo "APP=$APP"
